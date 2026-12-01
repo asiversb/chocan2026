@@ -9,11 +9,13 @@ from data import Member, Provider, Service, Transaction
 Glossary:
 db.insert_member(Member) -> member_number
 db.get_member(member_number) -> Member | None
+db.get_members() -> list[Member] | None
 db.update_member(Member) -> bool
 db.delete_member(member_number) -> bool 
 
 db.insert_provider(Provider) -> provider_number
 db.get_provider(provider_number) -> Provider | None
+db.get_providers() -> list[Providers] | None
 db.update_provider(Provider) -> bool
 db.delete_provider(provider_number) -> bool 
 
@@ -166,6 +168,29 @@ def insert_service(service: Service, database: str = "database.db") -> int:
             )
                 
     return int(service.number)
+
+def get_services(database: str = "database.db") -> list[Service] | None:
+    with closing(sqlite3.connect(database)) as conn:
+        with conn:
+            cursor = conn.cursor()
+
+            cursor.execute(
+                "SELECT * FROM services"
+            )
+
+            result = cursor.fetchall()
+
+    if result is None:
+        return None
+
+    services = []
+    for record in result:
+        ser_num = str(record[0])
+        while len(ser_num) < 6:
+            ser_num = '0' + ser_num
+        services.append(Service(ser_num, record[1], record[2]))
+
+    return services
 
 def get_service(num: str, database: str = "database.db") -> Service | None:
     num = int(num)

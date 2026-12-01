@@ -193,6 +193,9 @@ def test_get_service_doesnt_exist():
 def test_get_service_valid():
     assert valid_service == db.get_service(valid_service.number, "test_database.db")
 
+def test_get_services():
+    assert [valid_service] == db.get_services("test_database.db")
+    
 def test_get_service_invalid():
     with pytest.raises(ValueError):
         db.get_service(invalid_service.number, "test_database.db")
@@ -261,7 +264,7 @@ def test_get_provider_valid():
 
 def test_get_providers():
     assert [valid_provider] == db.get_providers("test_database.db")
-    
+
 def test_get_provider_invalid():
     with pytest.raises(ValueError):
         db.get_provider(invalid_provider.number, "test_database.db")
