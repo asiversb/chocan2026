@@ -259,6 +259,9 @@ def test_insert_provider_wrong_type():
 def test_get_provider_valid():
     assert valid_provider == db.get_provider(valid_provider.number, "test_database.db")
 
+def test_get_providers():
+    assert [valid_provider] == db.get_providers("test_database.db")
+    
 def test_get_provider_invalid():
     with pytest.raises(ValueError):
         db.get_provider(invalid_provider.number, "test_database.db")

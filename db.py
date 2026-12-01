@@ -246,6 +246,33 @@ def insert_provider(provider: Provider, database: str = "database.db") -> int:
                 
     return int(provider.number)
 
+def get_providers(database: str = "database.db") -> list[Provider] | None:
+    with closing(sqlite3.connect(database)) as conn:
+        with conn:
+            cursor = conn.cursor()
+
+            cursor.execute(
+                "SELECT * FROM providers"
+            )
+
+            result = cursor.fetchall()
+
+    if result is None:
+        return None
+
+    providers = []
+    for record in result:
+        pro_num = str(record[0])
+        while len(pro_num) < 9:
+            pro_num = '0' + pro_num
+        zip = str(record[5])
+        while len(zip) < 5:
+            zip = '0' + zip
+        providers.append(Provider(pro_num, record[1], record[2], record[3], record[4],
+                zip))
+
+    return providers
+
 def get_provider(num: str, database: str = "database.db") -> Provider | None:
     num = int(num)
 
