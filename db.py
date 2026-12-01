@@ -9,20 +9,24 @@ from data import Member, Provider, Service, Transaction
 Glossary:
 db.insert_member(Member) -> member_number
 db.get_member(member_number) -> Member | None
+db.get_members() -> list[Member] | None
 db.update_member(Member) -> bool
 db.delete_member(member_number) -> bool 
 
 db.insert_provider(Provider) -> provider_number
 db.get_provider(provider_number) -> Provider | None
+db.get_providers() -> list[Provider] | None
 db.update_provider(Provider) -> bool
 db.delete_provider(provider_number) -> bool 
 
 db.insert_service(Service) -> service_number
 db.get_service(service_number) -> Service | None
+db.get_services() -> list[Service] | None
 db.update_service(Service) -> bool
 db.delete_service(service_number) -> bool 
 
 db.insert_transaction(Transaction) -> id
+db.get_transactions() -> list[Transaction] | None
 db.get_trans_by_mem(member_number) -> list[Transaction]
 db.get_trans_by_pro(provider_number) -> list[Transaction]
 
@@ -32,16 +36,16 @@ However, it could lead to errors. For example, if you test an
 insert member function twice in a row, it could fail the second
 time because the member is already in the database. 
 
-To make it easier for me to, I created functions
-that create and delete a temporary testing database. I added an optional
-second parameter to every function, a string that is the name of
-the test database, so that the function interacts with that
-database instead of the main one. Here's how you use it:
+To make it easier for me to test, I created functions
+that create and delete a temporary testing database, and I added an 
+optional parameter to every function so that it can change which
+database it interacts with. Here's how you use it:
 
 CREATE DATABASE FIRST
 test_create_test_database():
-    create_test_database("test.db")
+    create_test_database("test.db") 
 
+RUN TESTS
 test_example_one():
     assert 0 == func1(argument, "test.db")
 
@@ -54,6 +58,38 @@ test_delete_test_database():
 
 """
 
+def get_transactions(database: str = "database.db") -> list[Transaction] | None:
+    with closing(sqlite3.connect(database)) as conn:
+        with conn: 
+            cursor = conn.cursor()
+
+            cursor.execute(
+                "SELECT * FROM transactions"
+            )
+
+            result = cursor.fetchall()
+
+    if not result:
+        return None
+    
+    transactions = []
+    for record in result:
+        pro_num = str(record[3])
+        while len(pro_num) < 9:
+            pro_num = '0' + pro_num
+        mem_num = str(record[4])
+        while len(mem_num) < 9:
+            mem_num = '0' + mem_num
+        ser_num = str(record[5])
+        while len(ser_num) < 6:
+            ser_num = '0' + ser_num
+        new = Transaction(record[1], record[2], pro_num, mem_num, ser_num,
+                          record[6], record[7])
+        transactions.append(new)
+
+    return transactions
+
+    
 def get_trans_by_pro(provider_number: str, database: str = "database.db") -> list[Transaction] | None:
     provider_number = int(provider_number)
 
@@ -167,6 +203,29 @@ def insert_service(service: Service, database: str = "database.db") -> int:
                 
     return int(service.number)
 
+def get_services(database: str = "database.db") -> list[Service] | None:
+    with closing(sqlite3.connect(database)) as conn:
+        with conn:
+            cursor = conn.cursor()
+
+            cursor.execute(
+                "SELECT * FROM services"
+            )
+
+            result = cursor.fetchall()
+
+    if result is None:
+        return None
+
+    services = []
+    for record in result:
+        ser_num = str(record[0])
+        while len(ser_num) < 6:
+            ser_num = '0' + ser_num
+        services.append(Service(ser_num, record[1], record[2]))
+
+    return services
+
 def get_service(num: str, database: str = "database.db") -> Service | None:
     num = int(num)
 
@@ -245,6 +304,33 @@ def insert_provider(provider: Provider, database: str = "database.db") -> int:
             ))
                 
     return int(provider.number)
+
+def get_providers(database: str = "database.db") -> list[Provider] | None:
+    with closing(sqlite3.connect(database)) as conn:
+        with conn:
+            cursor = conn.cursor()
+
+            cursor.execute(
+                "SELECT * FROM providers"
+            )
+
+            result = cursor.fetchall()
+
+    if result is None:
+        return None
+
+    providers = []
+    for record in result:
+        pro_num = str(record[0])
+        while len(pro_num) < 9:
+            pro_num = '0' + pro_num
+        zip = str(record[5])
+        while len(zip) < 5:
+            zip = '0' + zip
+        providers.append(Provider(pro_num, record[1], record[2], record[3], record[4],
+                zip))
+
+    return providers
 
 def get_provider(num: str, database: str = "database.db") -> Provider | None:
     num = int(num)
@@ -331,6 +417,33 @@ def insert_member(member: Member, database: str = "database.db") -> int:
             ))
                 
     return int(member.number)
+
+def get_members(database: str = "database.db") -> list[Member] | None:
+    with closing(sqlite3.connect(database)) as conn:
+        with conn:
+            cursor = conn.cursor()
+
+            cursor.execute(
+                "SELECT * FROM members"
+            )
+
+            result = cursor.fetchall()
+
+    if result is None:
+        return None
+
+    members = []
+    for record in result:
+        mem_num = str(record[0])
+        while len(mem_num) < 9:
+            mem_num = '0' + mem_num
+        zip = str(record[5])
+        while len(zip) < 5:
+            zip = '0' + zip
+        members.append(Member(mem_num, record[1], record[2], record[3], record[4],
+                zip, record[6], record[7]))
+
+    return members
 
 def get_member(num: str, database: str = "database.db") -> Member | None:
     num = int(num)

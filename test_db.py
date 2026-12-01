@@ -153,6 +153,10 @@ def test_get_trans_by_pro_wrong_type():
 def test_get_trans_by_pro_doesnt_exist():
     assert None == db.get_trans_by_pro("999999999", "test_database.db")
 
+def test_get_transactions():
+    ans = [valid_transaction, valid_transaction]
+    assert ans == db.get_transactions("test_database.db")
+    
 def test_insert_transaction_delete():
     db.delete_member(valid_member.number, "test_database.db")
     db.delete_provider(valid_provider.number, "test_database.db")
@@ -192,6 +196,9 @@ def test_get_service_doesnt_exist():
 
 def test_get_service_valid():
     assert valid_service == db.get_service(valid_service.number, "test_database.db")
+
+def test_get_services():
+    assert [valid_service] == db.get_services("test_database.db")
 
 def test_get_service_invalid():
     with pytest.raises(ValueError):
@@ -258,6 +265,9 @@ def test_insert_provider_wrong_type():
 
 def test_get_provider_valid():
     assert valid_provider == db.get_provider(valid_provider.number, "test_database.db")
+
+def test_get_providers():
+    assert [valid_provider] == db.get_providers("test_database.db")
 
 def test_get_provider_invalid():
     with pytest.raises(ValueError):
@@ -329,6 +339,9 @@ def test_insert_member_wrong_type():
 
 def test_get_member_valid():
     assert valid_member == db.get_member(valid_member.number, "test_database.db")
+
+def test_get_members():
+    assert [valid_member] == db.get_members("test_database.db")
 
 def test_get_member_invalid():
     with pytest.raises(ValueError):
