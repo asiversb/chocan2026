@@ -32,16 +32,16 @@ However, it could lead to errors. For example, if you test an
 insert member function twice in a row, it could fail the second
 time because the member is already in the database. 
 
-To make it easier for me to, I created functions
-that create and delete a temporary testing database. I added an optional
-second parameter to every function, a string that is the name of
-the test database, so that the function interacts with that
-database instead of the main one. Here's how you use it:
+To make it easier for me to test, I created functions
+that create and delete a temporary testing database, and I added an 
+optional parameter to every function so that it can change which
+database it interacts with. Here's how you use it:
 
 CREATE DATABASE FIRST
 test_create_test_database():
     create_test_database("test.db")
 
+RUN TESTS
 test_example_one():
     assert 0 == func1(argument, "test.db")
 
