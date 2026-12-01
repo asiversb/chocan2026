@@ -15,16 +15,18 @@ db.delete_member(member_number) -> bool
 
 db.insert_provider(Provider) -> provider_number
 db.get_provider(provider_number) -> Provider | None
-db.get_providers() -> list[Providers] | None
+db.get_providers() -> list[Provider] | None
 db.update_provider(Provider) -> bool
 db.delete_provider(provider_number) -> bool 
 
 db.insert_service(Service) -> service_number
 db.get_service(service_number) -> Service | None
+db.get_services() -> list[Service] | None
 db.update_service(Service) -> bool
 db.delete_service(service_number) -> bool 
 
 db.insert_transaction(Transaction) -> id
+db.get_transactions() -> list[Transaction] | None
 db.get_trans_by_mem(member_number) -> list[Transaction]
 db.get_trans_by_pro(provider_number) -> list[Transaction]
 
@@ -41,7 +43,7 @@ database it interacts with. Here's how you use it:
 
 CREATE DATABASE FIRST
 test_create_test_database():
-    create_test_database("test.db")
+    create_test_database("test.db") 
 
 RUN TESTS
 test_example_one():
