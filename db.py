@@ -332,6 +332,33 @@ def insert_member(member: Member, database: str = "database.db") -> int:
                 
     return int(member.number)
 
+def get_members(database: str = "database.db") -> list[Member] | None:
+    with closing(sqlite3.connect(database)) as conn:
+        with conn:
+            cursor = conn.cursor()
+
+            cursor.execute(
+                "SELECT * FROM members"
+            )
+
+            result = cursor.fetchall()
+
+    if result is None:
+        return None
+
+    members = []
+    for record in result:
+        mem_num = str(record[0])
+        while len(mem_num) < 9:
+            mem_num = '0' + mem_num
+        zip = str(record[5])
+        while len(zip) < 5:
+            zip = '0' + zip
+        members.append(Member(mem_num, record[1], record[2], record[3], record[4],
+                zip, record[6], record[7]))
+
+    return members
+
 def get_member(num: str, database: str = "database.db") -> Member | None:
     num = int(num)
 

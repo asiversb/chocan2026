@@ -330,6 +330,9 @@ def test_insert_member_wrong_type():
 def test_get_member_valid():
     assert valid_member == db.get_member(valid_member.number, "test_database.db")
 
+def test_get_members():
+    assert [valid_member] == db.get_members("test_database.db")
+
 def test_get_member_invalid():
     with pytest.raises(ValueError):
         db.get_member(invalid_member.number, "test_database.db")
