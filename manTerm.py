@@ -12,8 +12,8 @@ def _choose_int(max: int) -> int:
 
 class ManTerm:
     def __init__(self):
-        self._login()
         self._rg: ReportGen = ReportGen("database.db", "reports/")
+        self._login()
 
     def _login(self) -> None:
         print("Welcome to the Manager Terminal!")
