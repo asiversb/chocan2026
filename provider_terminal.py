@@ -1,6 +1,6 @@
 import data
 import datetime as dt
-from db import get_member, get_provider, get_service, Provider, Service
+from db import get_member, get_provider, get_service, get_services, Provider, Service
 
 class ProviderTerminal:
     def __init__(self):
@@ -12,11 +12,11 @@ class ProviderTerminal:
         terminal_input = -1
         verified = -1
         while not quit_terminal and verified != 0:
-            terminal_input = input("Please enter your Provider Number (9 digits) or quit (q)")
+            terminal_input = input("Please enter your Provider Number (9 digits) or quit (q)\n")
             if terminal_input == 'q':
                 quit_terminal = True
             else:
-                verified = self.verify_provider_number(int(terminal_input))
+                verified = self.verify_provider_number(terminal_input)
                 if verified == 1:
                     print("Provider number is in an invalid format.")
                 elif verified == 2:
@@ -24,22 +24,23 @@ class ProviderTerminal:
                 elif verified == 0:
                     print(f"{terminal_input} verified.")
                     self.active_provider = get_provider(str(terminal_input))
-                while not quit_terminal:
-                    action = int(input("What would you like to do?\n1. Provide a member service\n2. Bill ChocAn for services\n3. Request profider directory\n4. Quit"))
-                    match action:
-                        case 1:
-                            self.provide_member_service()
-                        case 2:
-                            self.bill_chocan()
-                        case 3:
-                            self.request_provider_directory
-                        case 4:
-                            quit_terminal = True
-                        case _:
-                            print("Invalid action.")
+                if verified == 0:
+                    while not quit_terminal:
+                        action = int(input("What would you like to do?\n1. Provide a member service\n2. Bill ChocAn for services\n3. Request provider directory\n4. Quit\n"))
+                        match action:
+                            case 1:
+                                self.provide_member_service()
+                            case 2:
+                                self.bill_chocan()
+                            case 3:
+                                self.request_provider_directory()
+                            case 4:
+                                quit_terminal = True
+                            case _:
+                                print("Invalid action.")
 
-    def verify_provider_number(self, provider_number: int)->int:
-        if type(provider_number) != int or provider_number > 999999999 or provider_number < 100000000:
+    def verify_provider_number(self, provider_number)->int:
+        if len(str(provider_number)) != 9:
             return 1
         if get_provider(str(provider_number)) is None:
             return 2
@@ -47,12 +48,12 @@ class ProviderTerminal:
             return 0
         
     def validate_member(self, member_number: int)->int:
-        if type(member_number) != int or member_number > 999999999 or member_number < 100000000:
+        if len(str(member_number)) != 9:
             return 1
         member = get_member(str(member_number))
         if member is None:
             return 2
-        elif member.is_suspended is True:
+        elif member.is_suspended == 1:
             return 3
         else:
             return 0
@@ -60,8 +61,8 @@ class ProviderTerminal:
     def provide_member_service(self)->None:
         cancel = False
         validated = -1
-        member_number = int(input("Please enter the number of the member you would like to provide a service for:"))
-        validated = self.validate_member(member_number)
+        member_number = input("Please enter the number of the member you would like to provide a service for:")
+        validated = self.validate_member(int(member_number))
         if validated == 1:
             print("Member number is in invalid format.")
         elif validated == 2:
@@ -77,10 +78,10 @@ class ProviderTerminal:
         pass
 
     def bill_chocan(self)->int:
-        validated = False
+        validated = -1
         quit_action = False
         comment = ""
-        while not validated and not quit_action:
+        while validated != 0 and not quit_action:
             member_number = int(input("Please enter the number of the member whose services should be billed (or quit):"))
             validated = self.validate_member(member_number)
         service_date = input("Please enter the date the service was provided:")
@@ -118,7 +119,11 @@ class ProviderTerminal:
     
     def request_provider_directory(self)->None:
         with open("provider_directory.txt", "w") as file:
-            service_list = [Service, Service] # TODO: change to get_all_services() once that's implemented
+            service_list = get_services()
+            if service_list is None:
+                print("No services found!")
+                return
             service_list.sort(key = lambda service: service.name)
             for service in service_list:
-                file.write(f"{service.name}, {service.number}, {service.fee}") # TODO: format fee as $_.__
+                file.write(f"{service.name}, {service.number}, {service.fee}\n") # TODO: format fee as $_.__
+            print(f"Generated provider directory at {file.name}")
