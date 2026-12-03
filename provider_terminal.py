@@ -7,7 +7,6 @@ class ProviderTerminal:
         self.active_provider = Provider
 
     def run(self)->None:
-        print("Running!")
         quit_terminal = False
         terminal_input = -1
         verified = -1
@@ -118,7 +117,8 @@ class ProviderTerminal:
         return 0
     
     def request_provider_directory(self)->None:
-        with open("provider_directory.txt", "w") as file:
+        filename = "provider_directory.txt"
+        with open(filename, "w") as file:
             service_list = get_services()
             if service_list is None:
                 print("No services found!")
@@ -127,3 +127,7 @@ class ProviderTerminal:
             for service in service_list:
                 file.write(f"{service.name}, {service.number}, {service.fee}\n") # TODO: format fee as $_.__
             print(f"Generated provider directory at {file.name}")
+        confirm = input("Would you like to view the contents of the report now? (Y/N) ")
+        if confirm.lower() == 'y': 
+            with open(filename, "r") as file:
+                print("File contents:\n" + file.read())
