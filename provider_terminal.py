@@ -1,6 +1,6 @@
 import data
 import datetime as dt
-from db import get_member, get_provider, get_service, get_services, Provider, Service
+from db import get_member, get_provider, get_service, get_services, insert_transaction, Provider, Service, Transaction
 
 class ProviderTerminal:
     def __init__(self):
@@ -112,9 +112,23 @@ class ProviderTerminal:
         #    member   
         #    service code
         #    comments
+        date_today = dt.datetime.now().strftime("%m-%d-%Y %H:%M:%S")
+        service = get_service(str(service_number))            
+        new_transaction = Transaction(date_today, service_date, self.active_provider.number, str(member_number), str(service_number), service.fee, comment)
+        with open("billing_report.txt", "w") as file:
+            file.write(f"Today's date: {new_transaction.created_at}\n")
+            file.write(f"Date service was provided: {new_transaction.provided_on}\n")
+            file.write(f"Provider number: {new_transaction.provider_number}\n")
+            file.write(f"Member number: {new_transaction.member_number}\n")
+            file.write(f"Service code: {new_transaction.service_number}\n")
+            if comment is not "":
+                file.write(f"Additional notes:\n{new_transaction.comment}\n")
+
         #the above info, as well as the service fee, are added to a new entry in the Transactions Table of the database
+        insert_transaction(new_transaction)
         #print + return fee
-        return 0
+        print("Total billed to ChocAn:", cents_to_dollars(new_transaction.fee))
+        return new_transaction.fee
     
     def request_provider_directory(self)->None:
         filename = "provider_directory.txt"
@@ -125,9 +139,14 @@ class ProviderTerminal:
                 return
             service_list.sort(key = lambda service: service.name)
             for service in service_list:
-                file.write(f"{service.name}, {service.number}, {service.fee}\n") # TODO: format fee as $_.__
+                file.write(f"{service.name}, {service.number}, {cents_to_dollars(service.fee)}\n") # TODO: format fee as $_.__
             print(f"Generated provider directory at {file.name}")
         confirm = input("Would you like to view the contents of the report now? (Y/N) ")
         if confirm.lower() == 'y': 
             with open(filename, "r") as file:
                 print("File contents:\n" + file.read())
+
+def cents_to_dollars(fee: int):
+    dollars = int(fee / 100)
+    cents = fee % 100
+    return f"${dollars}.{cents:02d}"
