@@ -17,7 +17,7 @@ class ProviderTerminal:
             else:
                 try:
                     verified = self.verify_provider_number(int(terminal_input))
-                except TypeError, ValueError:
+                except (TypeError, ValueError):
                     print("Must enter a 9-digit number.")
                 if verified == 1:
                     print("Provider number is in an invalid format.")
@@ -107,7 +107,7 @@ class ProviderTerminal:
                         print("Member not found.")
                     elif validated == 3:
                         print(f"Member #{terminal_input} is suspended.")
-                except TypeError, ValueError:
+                except (TypeError, ValueError):
                     print("Must enter a 9-digit member number.")
         member = get_member(member_number)
         
@@ -120,7 +120,7 @@ class ProviderTerminal:
                     print("Date cannot be after today.")
                 else:
                     success = True
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 print("Invalid date!")
 
         # Get service number
@@ -131,7 +131,7 @@ class ProviderTerminal:
                 if len(service_number) != 6:
                     raise ValueError
                 service_entry = get_service(str(service_number))
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 print("Must enter a 6-digit service code.")
             else:
                 if service_entry is None:
