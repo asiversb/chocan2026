@@ -1,0 +1,3 @@
+Aerobics Session, 883948, $45.00
+Counseling, 100201, $120.00
+Dietitian Session, 598470, $75.00

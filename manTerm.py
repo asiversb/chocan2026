@@ -26,7 +26,7 @@ class ManTerm:
         num: str = input("Enter your Manager number: ")
         password: str = input("Enter your password: ")
         if self._auth(num, password):
-            self._menu()
+            self.menu()
         else:
             self._login()
 
@@ -36,8 +36,8 @@ class ManTerm:
         print(f"Password: {password}")
         return True
 
-    def _menu(self) -> None:
-        loop: bool = True     
+    def menu(self) -> None:
+        loop: bool = True
 
         while loop:
             print("1. Print Member Report")

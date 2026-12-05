@@ -5,13 +5,20 @@ from provider_terminal import ProviderTerminal
 def main():
     db.create_database()
     quit_terminal = False
+    manager_terminal: ManTerm | None = None
+    provider_terminal: ProviderTerminal | None = None
+
     while not quit_terminal:
-        action = int(input("What would you like to test?\n1. Test Manager Terminal\n2. Test Provider Terminal\n3. Quit\n"))
+        action = int(input("Welcome to ChocAn!\n1. Test Manager Terminal\n2. Test Provider Terminal\n3. Quit\n"))
         match action:
             case 1:
-                manager_terminal = ManTerm()
+                if not manager_terminal:
+                    manager_terminal = ManTerm()
+                else:
+                    manager_terminal.menu()
             case 2:
-                provider_terminal = ProviderTerminal()
+                if not provider_terminal:
+                    provider_terminal = ProviderTerminal()
                 provider_terminal.run()
             case 3:
                 quit_terminal = True
