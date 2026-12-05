@@ -1,4 +1,4 @@
-import data
+# import data
 import datetime as dt
 from db import get_member, get_provider, get_service, get_services, insert_transaction, Provider, Service, Transaction
 
@@ -15,7 +15,10 @@ class ProviderTerminal:
             if terminal_input.lower() == 'q':
                 quit_terminal = True
             else:
-                verified = self.verify_provider_number(terminal_input)
+                try:
+                    verified = self.verify_provider_number(int(terminal_input))
+                except TypeError, ValueError:
+                    print("Must enter a 9-digit number.")
                 if verified == 1:
                     print("Provider number is in an invalid format.")
                 elif verified == 2:
@@ -37,8 +40,11 @@ class ProviderTerminal:
                                 quit_terminal = True
                             case _:
                                 print("Invalid action.")
+                
 
-    def verify_provider_number(self, provider_number)->int:
+    def verify_provider_number(self, provider_number: int)->int:
+        if type(provider_number) is not int:
+            raise TypeError
         if len(str(provider_number)) != 9:
             return 1
         if get_provider(str(provider_number)) is None:
@@ -47,6 +53,8 @@ class ProviderTerminal:
             return 0
         
     def validate_member(self, member_number: int)->int:
+        if type(member_number) is not int:
+            raise TypeError
         if len(str(member_number)) != 9:
             return 1
         member = get_member(str(member_number))
@@ -82,49 +90,86 @@ class ProviderTerminal:
     def bill_chocan(self)->int:
         filename = "billing_report.txt"
         validated = -1
-        quit_action = False
         comment = ""
-        while validated != 0 and not quit_action:
-            member_number = int(input("Please enter the number of the member whose services should be billed (or quit):\n"))
-            validated = self.validate_member(member_number)
-        service_date = input("Please enter the date the service was provided:\n")
-        #    prompt provider to enter a date until entry is valid:
-        #        print appropriate message if date is invalid
-        service_number = int(input("Enter the number for the service provided:"))
-        #prompt provider to enter service number until entry is valid:
-        service_entry = get_service(str(service_number))
-        if service_entry is not None:
-            service_name = service_entry.name
-            service_fee = service_entry.fee
-            confirmation = input(f"Please confirm the following information:\nService provided: {service_entry.name}\nService date: {service_date}\nMember who recieved service: {member_number}\n(Y/N) ")
-            if confirmation.lower() == 'y':
-                confirmation = input("Would you like to enter a comment? (Y/N) ")
-                if confirmation.lower() == 'y':
-                    comment = input("Enter a comment (max 100 chars):\n")
 
-                date_today = dt.datetime.now().strftime("%m-%d-%Y %H:%M:%S")
-                service = get_service(str(service_number))            
-                new_transaction = Transaction(date_today, service_date, self.active_provider.number, str(member_number), str(service_number), service.fee, comment)
-                with open(filename, "w") as file:
-                    file.write(f"Today's date: {new_transaction.created_at}\n")
-                    file.write(f"Date service was provided: {new_transaction.provided_on}\n")
-                    file.write(f"Provider number: {new_transaction.provider_number}\n")
-                    file.write(f"Member number: {new_transaction.member_number}\n")
-                    file.write(f"Service code: {new_transaction.service_number}\n")
-                    if comment != "":
-                        file.write(f"Additional notes:\n{new_transaction.comment}\n")
-                confirm = input("Would you like to view the contents of the billing report now? (Y/N) ")
-                if confirm.lower() == 'y': 
-                    with open(filename, "r") as file:
-                        print("File contents:\n" + file.read())
-
-                #the above info, as well as the service fee, are added to a new entry in the Transactions Table of the database
-                insert_transaction(new_transaction)
-                #print + return fee
-                print("Total billed to ChocAn:", cents_to_dollars(new_transaction.fee))
-                return new_transaction.fee
-            else:
+        # Get member number
+        while validated != 0:      
+            terminal_input = input("Please enter the number of the member whose services should be billed (or quit):\n")
+            if terminal_input.lower() == 'q':
                 return 0
+            else:
+                member_number = terminal_input
+                try:
+                    validated = self.validate_member(int(member_number))
+                    if validated == 1:
+                        print("Member number is in invalid format.")
+                    elif validated == 2:
+                        print("Member not found.")
+                    elif validated == 3:
+                        print(f"Member #{terminal_input} is suspended.")
+                except TypeError, ValueError:
+                    print("Must enter a 9-digit member number.")
+        member = get_member(member_number)
+        
+        success = False
+        while not success:
+            try:
+                date_string = input("Please enter the date the service was provided (MM-DD-YYYY):\n")
+                service_date = dt.datetime.strptime(date_string, "%m-%d-%Y")
+                if service_date > dt.datetime.today():
+                    print("Date cannot be after today.")
+                else:
+                    success = True
+            except ValueError, TypeError:
+                print("Invalid date!")
+
+        # Get service number
+        success = False
+        while not success:
+            try:
+                service_number = input("Enter the 6-digit code for the service provided:\n")
+                if len(service_number) != 6:
+                    raise ValueError
+                service_entry = get_service(str(service_number))
+            except ValueError, TypeError:
+                print("Must enter a 6-digit service code.")
+            else:
+                if service_entry is None:
+                    print("Service not found.")
+                else:
+                    success = True
+        assert service_entry is not None and member is not None
+        service_name = service_entry.name
+        service_fee = service_entry.fee
+        confirmation = input(f"Please confirm the following information:\nService provided: {service_entry.name}\nService date: {service_date}\nMember who recieved service: {member.name}\n(Y/N) ")
+        if confirmation.lower() == 'y':
+            confirmation = input("Would you like to enter a comment? (Y/N) ")
+            if confirmation.lower() == 'y':
+                comment = input("Enter a comment (max 100 chars):\n")
+            
+            date_today = dt.datetime.now().strftime("%m-%d-%Y %H:%M:%S")
+            service = get_service(str(service_number))            
+            new_transaction = Transaction(date_today, date_string, self.active_provider.number, str(member_number), str(service_number), service.fee, comment) # type: ignore
+            with open(filename, "w") as file:
+                file.write(f"Today's date: {new_transaction.created_at}\n")
+                file.write(f"Date service was provided: {new_transaction.provided_on}\n")
+                file.write(f"Provider number: {new_transaction.provider_number}\n")
+                file.write(f"Member number: {new_transaction.member_number}\n")
+                file.write(f"Service code: {new_transaction.service_number}\n")
+                if comment != "":
+                    file.write(f"Additional notes:\n{new_transaction.comment}\n")
+            confirm = input("Would you like to view the contents of the billing report now? (Y/N) ")
+            if confirm.lower() == 'y': 
+                with open(filename, "r") as file:
+                    print("File contents:\n" + file.read())
+
+            #the above info, as well as the service fee, are added to a new entry in the Transactions Table of the database
+            insert_transaction(new_transaction)
+            #print + return fee
+            print("Total billed to ChocAn:", cents_to_dollars(new_transaction.fee))
+            return new_transaction.fee
+        else:
+            return 0
     
     def request_provider_directory(self)->None:
         filename = "provider_directory.txt"
